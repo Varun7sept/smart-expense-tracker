@@ -46,6 +46,12 @@ def test_list_expenses():
     assert len(response.json()) == 2
 
 
+def test_list_expenses_empty():
+    response = client.get("/expenses")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
 def test_filter_by_category():
     client.post("/expenses", json={"title": "A", "amount": 10, "category": "food", "date": "2026-07-31"})
     client.post("/expenses", json={"title": "B", "amount": 20, "category": "transport", "date": "2026-07-31"})
@@ -54,12 +60,19 @@ def test_filter_by_category():
     assert response.json()[0]["category"] == "food"
 
 
-def test_search_expenses():
+def test_search_expenses_in_title():
     client.post("/expenses", json={"title": "Coffee Shop", "amount": 5, "category": "food", "date": "2026-07-31"})
     client.post("/expenses", json={"title": "Bus Fare", "amount": 2, "category": "transport", "date": "2026-07-31"})
     response = client.get("/expenses?search=coffee")
     assert len(response.json()) == 1
     assert response.json()[0]["title"] == "Coffee Shop"
+
+
+def test_search_expenses_in_category():
+    client.post("/expenses", json={"title": "Bus Fare", "amount": 2, "category": "transport", "date": "2026-07-31"})
+    response = client.get("/expenses?search=transport")
+    assert len(response.json()) == 1
+    assert response.json()[0]["category"] == "transport"
 
 
 def test_get_expense_by_id():
@@ -80,6 +93,15 @@ def test_update_expense():
     assert response.status_code == 200
     assert response.json()["title"] == "Updated"
     assert response.json()["amount"] == 10
+
+
+def test_update_expense_multiple_fields():
+    client.post("/expenses", json={"title": "A", "amount": 10, "category": "food", "date": "2026-07-31"})
+    response = client.put("/expenses/1", json={"title": "Updated", "amount": 25.0, "category": "transport"})
+    assert response.status_code == 200
+    assert response.json()["title"] == "Updated"
+    assert response.json()["amount"] == 25.0
+    assert response.json()["category"] == "transport"
 
 
 def test_update_expense_not_found():
@@ -106,6 +128,11 @@ def test_get_total():
     assert response.json()["total"] == 30.0
 
 
+def test_get_total_empty():
+    response = client.get("/expenses/total")
+    assert response.json()["total"] == 0.0
+
+
 def test_get_total_by_category():
     client.post("/expenses", json={"title": "A", "amount": 10, "category": "food", "date": "2026-07-31"})
     client.post("/expenses", json={"title": "B", "amount": 20, "category": "transport", "date": "2026-07-31"})
@@ -125,6 +152,12 @@ def test_monthly_summary():
     response = client.get("/expenses/summary/monthly?year=2026&month=7")
     data = response.json()
     assert len(data) == 2
-    food = next(item for item in data if item["month"] == "2026-07")
+    food = next(item for item in data if item["category"] == "food")
     assert food["total"] == 30.0
     assert food["count"] == 2
+    assert food["month"] == "2026-07"
+
+
+def test_monthly_summary_empty():
+    response = client.get("/expenses/summary/monthly?year=2026&month=7")
+    assert response.json() == []

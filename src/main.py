@@ -8,7 +8,6 @@ from src.models import (
     MonthlySummaryResponse,
 )
 from src.store import store
-from datetime import date
 from typing import Optional, List
 
 app = FastAPI(title="Smart Expense Tracker API", version="1.0.0")
@@ -26,7 +25,7 @@ def list_expenses(category: Optional[str] = None, search: Optional[str] = None):
     else:
         result = store.get_all()
     if search:
-        result = [e for e in result if search.lower() in e.title.lower() or search.lower() in e.category.lower()]
+        result = store.search(search)
     return result
 
 
@@ -44,7 +43,7 @@ def get_total_by_category():
 @app.get("/expenses/summary/monthly", response_model=List[MonthlySummaryResponse])
 def get_monthly_summary(year: int = Query(..., ge=2000, le=2100), month: int = Query(..., ge=1, le=12)):
     summary = store.monthly_summary(year, month)
-    return [MonthlySummaryResponse(month=f"{year}-{month:02d}", total=s["total"], count=s["count"]) for s in summary]
+    return [MonthlySummaryResponse(month=f"{year}-{month:02d}", total=s["total"], count=s["count"], category=s["category"]) for s in summary]
 
 
 @app.get("/expenses/{expense_id}", response_model=ExpenseResponse)

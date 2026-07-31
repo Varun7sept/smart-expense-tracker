@@ -12,10 +12,26 @@ A REST API for managing personal expenses built with Python and FastAPI. Support
 - Delete an expense
 - Monthly summary endpoint
 
+## Setup
+
+```bash
+python -m venv .venv
+```
+
+Then activate the virtual environment:
+
+- **Windows**:
+  ```bash
+  .venv\Scripts\activate
+  ```
+- **macOS/Linux**:
+  ```bash
+  source .venv/bin/activate
+  ```
+
 ## Installation
 
 ```bash
-cd smart-expense-tracker
 pip install -r requirements.txt
 ```
 

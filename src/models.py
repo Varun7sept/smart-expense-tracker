@@ -40,3 +40,4 @@ class MonthlySummaryResponse(BaseModel):
     month: str
     total: float
     count: int
+    category: str
