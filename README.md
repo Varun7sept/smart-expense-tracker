@@ -1,6 +1,6 @@
 # Smart Expense Tracker API
 
-A REST API for managing personal expenses built with Python and FastAPI. Supports adding, viewing, filtering, totaling, and deleting expenses with in-memory storage.
+A REST API for managing personal expenses built with Python and FastAPI. Supports adding, viewing, filtering, searching, totaling, and deleting expenses with in-memory storage.
 
 ## Features
 
